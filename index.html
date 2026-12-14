@@ -93,7 +93,7 @@ dialog::backdrop{background:#0006}
   <label class="sub" for="proj">Project</label><select id="proj"></select>
   <button id="ververs">Verversen</button>
   <button id="nieuwBtn" class="hoofd">+ Kaart</button>
-  <span class="sub" id="ik"></span><button id="uitBtn">Uitloggen</button>
+  <span class="sub" id="ik"></span><button id="sleutelBtn">Sleutel voor mijn agent</button><button id="uitBtn">Uitloggen</button>
  </div>
 </header>
 <div class="meld" id="meld"></div>
@@ -137,6 +137,15 @@ dialog::backdrop{background:#0006}
  <div class="knoppen"><button type="submit" class="hoofd">Toevoegen</button><button type="button" data-sluit>Annuleren</button></div>
 </form></dialog>
 
+<dialog id="dlgSleutel"><form method="dialog">
+ <h2>Sleutel voor je agent</h2>
+ <p>Hiermee werkt je eigen Claude-agent op het bord met precies jouw rechten. Een nieuwe sleutel maakt de vorige ongeldig.
+ Je ziet hem maar één keer: kopieer hem en plak hem als je agent erom vraagt (opdracht <code>bord.py sleutel</code>).
+ Deel hem met niemand.</p>
+ <input id="sleutelVeld" readonly placeholder="Klik op Maak sleutel">
+ <div class="knoppen"><button type="button" id="maakSleutel" class="hoofd">Maak sleutel</button><button type="button" id="kopieerSleutel">Kopiëren</button><button type="button" data-sluit>Sluiten</button></div>
+</form></dialog>
+
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const sb = createClient('https://gmwuroqrpfnxxvqbcfut.supabase.co', 'sb_publishable_D0D8Ao2x-bWd3uk9uQI4ZA_G95mRTmb',
@@ -162,6 +171,10 @@ function toonLogin(t){$('app').hidden=true;$('login').hidden=false;$('loginMeld'
 
 $('loginBtn').onclick=()=>sb.auth.signInWithOAuth({provider:'azure',options:{scopes:'email',redirectTo:TERUG}});
 $('uitBtn').onclick=async()=>{await sb.auth.signOut();toonLogin('Je bent uitgelogd.')};
+$('sleutelBtn').onclick=()=>{$('sleutelVeld').value='';$('dlgSleutel').showModal()};
+$('maakSleutel').onclick=async()=>{try{$('sleutelVeld').value=await rpc('bord_maak_sleutel');$('sleutelVeld').select()}catch(e){$('sleutelVeld').value='Fout: '+(e.message||e)}};
+$('dlgSleutel').addEventListener('close',()=>{$('sleutelVeld').value='';$('kopieerSleutel').textContent='Kopiëren'});
+$('kopieerSleutel').onclick=async()=>{const v=$('sleutelVeld').value;if(v.startsWith('mmb_')){await navigator.clipboard.writeText(v);$('kopieerSleutel').textContent='Gekopieerd'}};
 
 async function start(){
   const {data:{session}}=await sb.auth.getSession();
