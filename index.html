@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Projectbord</title>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#1b1a17);--vlak:light-dark(#faf6ee,#24221e);--lijn:light-dark(#ddd2bf,#3a362f);--ink:light-dark(#2b2722,#ede6da);--zacht:light-dark(#7a6f5c,#a89d88);--groen:light-dark(#2f5d45,#7fb497);--groen-l:light-dark(#e3ece6,#22332a);--blauw:light-dark(#5b6e7a,#93a9b6);--oranje:light-dark(#9c6326,#d49a5c);--rood:light-dark(#c2261f,#ef6b62);--grijs:light-dark(#cbbfa9,#6d6556);--streep:light-dark(#f1ebdf,#2a2723)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--lijn);background:var(--vlak);border-radius:10px;padding:8px 12px;min-height:40px}
+button:hover{border-color:var(--groen)}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--groen);outline-offset:2px}
+button.hoofd{background:var(--groen);color:var(--bg);border-color:var(--groen);font-weight:700}
+select,input,textarea{background:var(--vlak);border:1.5px solid var(--lijn);border-radius:10px;padding:8px 10px;font-size:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 20px 10px;max-width:1500px;margin:auto}
+header h1{font-size:30px;line-height:1.05}
+.sub{color:var(--zacht);font-size:13px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.meld{max-width:1500px;margin:0 auto 10px;padding:0 20px;color:var(--oranje);font-size:14px}
+.park{max-width:1460px;margin:0 auto 12px;background:var(--groen);color:var(--bg);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+.park b{opacity:.8}.park button{grid-row:1/3;grid-column:3;background:transparent;color:inherit;border-color:currentColor}
+.park small{grid-column:2;opacity:.8}
+.wrap{max-width:1500px;margin:auto;padding:0 20px 30px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.bord{display:grid;grid-template-columns:130px minmax(0,.9fr) minmax(0,1.4fr) minmax(0,.9fr);border:2px solid var(--lijn);border-radius:18px;overflow:hidden;background:var(--vlak)}
+@media(max-width:760px){.bord{grid-template-columns:minmax(0,1fr)}.bord .kop:not(.nu),.bord .verleden,.bord .gepland{display:none}.rij{border-top:2px solid var(--lijn)}}
+.kop{padding:9px 12px;font-weight:700;font-size:12px;color:var(--zacht);border-bottom:2px solid var(--lijn)}
+.kop.nu,.cel.nu{background:var(--groen-l);border-left:2px solid var(--groen);border-right:2px solid var(--groen)}
+.kop.nu{color:var(--groen)}
+.rij{padding:12px;font:600 16px Spectral,Georgia,serif;border-top:1px solid var(--lijn)}
+.rij small{display:block;font:700 13px 'Schibsted Grotesk',sans-serif;color:var(--groen);margin-top:4px}
+.cel{padding:8px;border-top:1px solid var(--lijn);border-left:1px solid var(--lijn);display:flex;flex-direction:column;gap:4px}
+.cel.verleden{opacity:.6}
+.cel.gepland{background:repeating-linear-gradient(135deg,transparent 0 10px,var(--streep) 10px 20px)}
+.k{display:flex;gap:9px;align-items:flex-start;text-align:left;border:1.5px solid transparent;background:transparent;padding:6px 7px;min-height:0;border-radius:9px;font-size:13.5px;width:100%}
+.k:hover,.k.sel{border-color:var(--lijn);background:var(--vlak)}
+.k.sel{border-color:var(--groen)}
+.k small{display:block;color:var(--zacht);font-size:12px}
+.k .bed{font-weight:700;color:var(--groen)}
+.v{flex:none;margin-top:3px;background:var(--c)}
+.beslissing{border-radius:50%}.taak{border-radius:3px}.gate{transform:rotate(45deg);margin:5px 4px 0}.contact{border-radius:9px 9px 9px 2px}
+.a1{width:9px;height:9px}.a2{width:14px;height:14px}.a3{width:20px;height:20px}
+.contact.a1{width:13px}.contact.a2{width:19px}.contact.a3{width:26px}
+.onzeker .v{background:transparent;border:2px dashed var(--c)}
+.s-open{--c:var(--blauw)}.s-wacht{--c:var(--oranje)}.s-besloten{--c:var(--groen)}.s-geblokkeerd{--c:var(--rood)}.s-vergrendeld,.s-vervallen{--c:var(--grijs)}
+.s-vervallen{text-decoration:line-through}
+aside{display:flex;flex-direction:column;gap:14px}
+.paneel{background:var(--vlak);border:2px solid var(--lijn);border-radius:16px;padding:14px}
+.paneel h2{font-size:20px;margin-bottom:6px}.paneel h3{font-size:16px;margin:10px 0 6px}
+.paneel p{margin:5px 0;font-size:14px}
+.lbl{color:var(--zacht);font-size:12.5px}
+.knoppen{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.knoppen button{font-size:13.5px;padding:6px 10px}
+.optie{border:1.5px solid var(--lijn);border-radius:12px;padding:10px;margin:8px 0}
+.optie.gekozen{border-color:var(--groen);background:var(--groen-l)}
+.optie ol{margin:4px 0 6px 18px;padding:0;font-size:13.5px}
+.nietgedekt{color:var(--oranje);font-size:13.5px}
+form{display:grid;gap:8px}
+.log li{font-size:12.5px;margin:3px 0;color:var(--zacht)}.log ul{margin:0;padding-left:16px}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--zacht);margin-top:6px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+dialog{border:2px solid var(--lijn);border-radius:16px;background:var(--vlak);color:var(--ink);max-width:480px;width:calc(100% - 32px)}
+dialog::backdrop{background:#0006}
+@media(prefers-reduced-motion:no-preference){.nieuw{animation:knip 1.2s ease-out 1}}
+@keyframes knip{0%{box-shadow:0 0 0 0 #c2261f99}100%{box-shadow:0 0 0 12px #c2261f00}}
+</style>
+<style>
+.login{max-width:420px;margin:12vh auto;text-align:center;background:var(--vlak);border:2px solid var(--lijn);border-radius:18px;padding:32px 24px}
+.login h1{font-size:34px;margin-bottom:8px}.login p{color:var(--zacht)}
+.login button{margin-top:14px;font-size:16px;padding:10px 18px}
+#app[hidden],#login[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden>
+ <h1>Projectbord</h1>
+ <p>Monster Meubel</p>
+ <p id="loginMeld"></p>
+ <button class="hoofd" id="loginBtn">Inloggen met Microsoft</button>
+</div>
+<div id="app" hidden>
+<header>
+ <div>
+  <h1 id="titel">Projectbord</h1>
+  <div class="sub" id="sub">Laden…</div>
+ </div>
+ <div class="ctl">
+  <label class="sub" for="proj">Project</label><select id="proj"></select>
+  <button id="ververs">Verversen</button>
+  <button id="nieuwBtn" class="hoofd">+ Kaart</button>
+  <span class="sub" id="ik"></span><button id="uitBtn">Uitloggen</button>
+ </div>
+</header>
+<div class="meld" id="meld"></div>
+<div class="park" id="park" hidden>
+ <b>Waar ben ik</b><span id="pWaar"></span>
+ <b>Volgende stap</b><span id="pVolg"></span>
+ <small id="pDoor"></small>
+ <button id="parkBtn">Parkeren</button>
+</div>
+<div class="wrap">
+ <div>
+  <div class="bord" id="bord"></div>
+  <div class="legenda">
+   <span class="s-open"><i class="v beslissing a2"></i>beslissing</span><span class="s-open"><i class="v taak a2"></i>taak</span><span class="s-open"><i class="v gate a2"></i>gate</span><span class="s-open"><i class="v contact a2"></i>contact</span>
+   <span class="s-open"><i class="v beslissing a2"></i>open</span><span class="s-wacht"><i class="v beslissing a2"></i>wacht</span><span class="s-besloten"><i class="v beslissing a2"></i>besloten</span><span class="s-geblokkeerd"><i class="v beslissing a2"></i>geblokkeerd</span><span class="s-vergrendeld"><i class="v beslissing a2"></i>vergrendeld</span><span class="s-open onzeker"><i class="v beslissing a2"></i>te verifiëren</span>
+  </div>
+ </div>
+ <aside>
+  <div class="paneel" id="detail"></div>
+  <div class="paneel log"><h3>Laatste wijzigingen</h3><ul id="log"></ul></div>
+ </aside>
+</div>
+</div>
+
+<dialog id="dlgPark"><form id="fPark" method="dialog">
+ <h2>Sessie parkeren</h2>
+ <label class="lbl" for="fWaar">Waar ben ik (5-15 woorden)</label><input id="fWaar" required maxlength="200">
+ <label class="lbl" for="fVolg">Volgende stap (werkwoord + concreet ding)</label><input id="fVolg" required maxlength="200">
+ <div class="knoppen"><button type="submit" class="hoofd">Opslaan</button><button type="button" data-sluit>Annuleren</button></div>
+</form></dialog>
+
+<dialog id="dlgNieuw"><form id="fNieuw" method="dialog">
+ <h2>Nieuwe kaart</h2>
+ <label class="lbl" for="nSoort">Soort</label><select id="nSoort"><option value="taak">Taak</option><option value="beslissing">Beslissing</option><option value="gate">Gate</option><option value="contact">Contact</option></select>
+ <label class="lbl" for="nRij">Rij</label><select id="nRij"><option value="beslissingen">Beslissingen</option><option value="calculatie">Calculatie</option><option value="tijd">Tijd</option><option value="wacht_op">Wacht op</option><option value="contact">Contact</option></select>
+ <label class="lbl" for="nTitel">Titel</label><input id="nTitel" required maxlength="200">
+ <label class="lbl" for="nToel">Toelichting</label><textarea id="nToel" rows="2"></textarea>
+ <label class="lbl" for="nBron">Bron (mail, datum, citaat)</label><input id="nBron" maxlength="300">
+ <label class="lbl" for="nBedrag">Bedrag (optioneel, incl. marge)</label><input id="nBedrag" inputmode="decimal">
+ <label class="lbl" for="nWacht">Wacht op (optioneel)</label><input id="nWacht" maxlength="100">
+ <div class="knoppen"><button type="submit" class="hoofd">Toevoegen</button><button type="button" data-sluit>Annuleren</button></div>
+</form></dialog>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const sb = createClient('https://gmwuroqrpfnxxvqbcfut.supabase.co', 'sb_publishable_D0D8Ao2x-bWd3uk9uQI4ZA_G95mRTmb',
+  { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } });
+const TERUG = location.origin + location.pathname;
+
+const RIJEN=[['beslissingen','Beslissingen'],['calculatie','Calculatie'],['tijd','Tijd'],['wacht_op','Wacht op'],['contact','Contact']];
+const STATUS=['open','wacht','besloten','geblokkeerd','vergrendeld','vervallen'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n==null?'':(n>0?'+':'')+Number(n).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const datum=d=>d?new Date(d).toLocaleDateString('nl-NL',{day:'2-digit',month:'2-digit'}):'';
+const tijd=d=>new Date(d).toLocaleString('nl-NL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+let data=null, project=null, sel=null, projecten=[];
+
+function meld(t){$('meld').textContent=t||''}
+async function rpc(fn,args){
+  const {data:d,error}=await sb.rpc(fn,args);
+  if(error)throw error;
+  return d;
+}
+function toonLogin(t){$('app').hidden=true;$('login').hidden=false;$('loginMeld').textContent=t||'';}
+
+$('loginBtn').onclick=()=>sb.auth.signInWithOAuth({provider:'azure',options:{scopes:'email',redirectTo:TERUG}});
+$('uitBtn').onclick=async()=>{await sb.auth.signOut();toonLogin('Je bent uitgelogd.')};
+
+async function start(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){toonLogin();return}
+  let naam=null;
+  try{naam=await rpc('bord_ik')}catch(e){}
+  if(!naam){await sb.auth.signOut();toonLogin('Dit account ('+(session.user.email||'onbekend')+') heeft geen toegang. Vraag Diederick om je toe te voegen.');return}
+  $('login').hidden=true;$('app').hidden=false;$('ik').textContent=naam;
+  try{await laadProjecten();await laad()}catch(e){meld('Laden mislukt: '+e.message)}
+}
+async function laadProjecten(){
+  projecten=await rpc('bord_projecten');
+  $('proj').innerHTML=projecten.map(r=>`<option value="${esc(r.id)}">${esc(r.code)} · ${esc(r.open)} open</option>`).join('');
+  let voorkeur=decodeURIComponent(location.hash.slice(1));
+  if(!voorkeur){try{voorkeur=localStorage.getItem('bord-project')||''}catch(e){}}
+  const hit=projecten.find(r=>r.code===voorkeur);
+  project=(hit||projecten[0]||{}).id||null; if(project)$('proj').value=project;
+}
+async function laad(){
+  if(!project)return;
+  meld('Laden…'); data=await rpc('bord_lees',{p_project:project}); meld(''); teken();
+}
+function kaartHtml(k){
+  const cls=`k s-${k.status}${k.te_verifieren?' onzeker':''}${sel===k.id?' sel':''}${k.aandacht===3&&k.kolom==='nu'?' nieuw':''}`;
+  const sub=[k.wacht_op&&('wacht op '+k.wacht_op),k.te_verifieren&&'te verifiëren',k.bron_datum&&datum(k.bron_datum),k.kolom==='gepland'&&k.gate_id&&'🔒 na gate'].filter(Boolean).join(' · ');
+  return `<button class="${cls}" data-id="${esc(k.id)}"><i class="v ${esc(k.soort)} a${esc(k.aandacht)}"></i><span>${esc(k.titel)}${k.bedrag!=null?` · <span class="bed">${esc(eur(k.bedrag))}</span>`:''}<small>${esc(sub)}</small></span></button>`;
+}
+function teken(){
+  const K=data.k, code=(projecten.find(p=>p.id===project)||{}).code||'';
+  $('titel').textContent='Projectbord '+code;
+  $('sub').textContent=`${K.filter(k=>k.kolom==='nu').length} in Nu · ${K.filter(k=>k.kolom==='gepland').length} gepland · bijgewerkt ${new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})}`;
+  if(code){history.replaceState(null,'','#'+code);try{localStorage.setItem('bord-project',code)}catch(e){}}
+  let h='<div class="kop"></div><div class="kop">← Verleden</div><div class="kop nu">Nu · hier sta je</div><div class="kop">Gepland →</div>';
+  for(const [r,naam] of RIJEN){
+    const inRij=K.filter(k=>k.rij===r);
+    const som=inRij.filter(k=>k.kolom==='nu'&&k.bedrag!=null).reduce((a,k)=>a+Number(k.bedrag),0);
+    h+=`<div class="rij">${naam}${r==='calculatie'&&som?`<small>Nu: ${esc(eur(som))}</small>`:''}</div>`;
+    for(const kol of ['verleden','nu','gepland'])h+=`<div class="cel ${kol}">${inRij.filter(k=>k.kolom===kol).map(kaartHtml).join('')}</div>`;
+  }
+  $('bord').innerHTML=h;
+  const P=data.p; $('park').hidden=false;
+  $('pWaar').textContent=P?P.waar_ben_ik:'Nog niet geparkeerd'; $('pVolg').textContent=P?P.volgende_stap:'—';
+  $('pDoor').textContent=P?`${P.door} · ${tijd(P.op)}`:'';
+  $('log').innerHTML=data.l.map(l=>`<li>${esc(tijd(l.op))} · ${esc(l.door)}: ${esc(l.actie)}${l.titel?' · '+esc(l.titel):''}</li>`).join('')||'<li>Nog niets</li>';
+  detail();
+}
+function detail(){
+  const k=data.k.find(x=>x.id===sel), d=$('detail');
+  if(!k){d.innerHTML='<h2>Kies een kaart</h2><p class="lbl">Klik een kaart op het bord om de bron, het bedrag en de knoppen te zien.</p>';return}
+  const opts=data.o.filter(o=>o.gate_id===k.id), volg=data.k.filter(x=>x.gate_id===k.id), gate=data.k.find(x=>x.id===k.gate_id);
+  d.innerHTML=`<p class="lbl">${esc(k.soort)} · ${esc(k.rij.replace('_',' '))} · ${esc(k.status)}${k.te_verifieren?' · te verifiëren':''}</p>
+  <h2>${esc(k.titel)}</h2>
+  ${k.toelichting?`<p>${esc(k.toelichting)}</p>`:''}
+  ${k.bedrag!=null?`<p><b>${esc(eur(k.bedrag))}</b> ${esc(k.bedrag_toelichting||'')}</p>`:''}
+  ${k.bron_citaat?`<p>“${esc(k.bron_citaat)}”</p>`:''}
+  <p class="lbl">Bron: ${esc(k.bron_ref||'—')}${k.bron_datum?' · '+esc(datum(k.bron_datum)):''}${k.zekerheid!=null?' · zekerheid '+esc(k.zekerheid)+'%':''}</p>
+  <p class="lbl">Eigenaar: ${esc(k.eigenaar||'—')}${k.wacht_op?' · wacht op '+esc(k.wacht_op):''}${k.deadline?' · deadline '+esc(datum(k.deadline)):''}</p>
+  ${gate?`<p class="lbl">🔒 Hangt aan gate: ${esc(gate.titel)}</p>`:''}
+  <div class="knoppen">${STATUS.filter(s=>s!==k.status).map(s=>`<button data-st="${s}">${s}</button>`).join('')}
+  ${k.te_verifieren?'<button data-ok>Geverifieerd</button>':''}</div>
+  ${opts.length?'<h3>Uitkomsten van deze gate</h3>'+opts.map(o=>`<div class="optie${o.gekozen?' gekozen':''}"><b>${esc(o.optie)}</b><ol>${(o.stappen||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${o.niet_gedekt?`<p class="nietgedekt">Niet gedekt: ${esc(o.niet_gedekt)}</p>`:''}${o.gekozen?'<p class="lbl">Gekozen</p>':`<button data-kies="${esc(o.id)}">Kies deze uitkomst</button>`}</div>`).join(''):''}
+  ${volg.length?'<h3>Vervolgstappen achter deze gate</h3>'+volg.map(v=>`<p>• ${esc(v.titel)} <span class="lbl">(${esc(v.status)})</span></p>`).join(''):''}`;
+}
+async function doe(fn,args,tekst){
+  meld(tekst+'…');
+  try{await rpc(fn,args);await laad();meld('')}
+  catch(e){meld(tekst+' mislukt: '+e.message+'. Controleer met Verversen of het toch is opgeslagen.')}
+}
+$('bord').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;sel=b.dataset.id;teken()};
+$('detail').onclick=e=>{
+  const k=data&&data.k.find(x=>x.id===sel); if(!k)return;
+  const st=e.target.closest('[data-st]'), kies=e.target.closest('[data-kies]'), ok=e.target.closest('[data-ok]');
+  if(st&&STATUS.includes(st.dataset.st))doe('bord_status',{p_id:k.id,p_status:st.dataset.st},'Status opslaan');
+  if(ok)doe('bord_verifieer',{p_id:k.id},'Opslaan');
+  if(kies)doe('bord_gate_kies',{p_gate:k.id,p_optie:kies.dataset.kies},'Gate besluiten');
+};
+for(const b of document.querySelectorAll('[data-sluit]'))b.onclick=()=>b.closest('dialog').close();
+$('parkBtn').onclick=()=>{$('fWaar').value='';$('fVolg').value='';$('dlgPark').showModal()};
+$('fPark').onsubmit=e=>{e.preventDefault();$('dlgPark').close();
+  doe('bord_parkeer',{p_project:project,p_waar:$('fWaar').value.trim(),p_volgende:$('fVolg').value.trim()},'Parkeren')};
+$('nieuwBtn').onclick=()=>{if(!project)return;$('fNieuw').reset();$('dlgNieuw').showModal()};
+$('fNieuw').onsubmit=e=>{e.preventDefault();$('dlgNieuw').close();
+  const b=$('nBedrag').value.replace(/\./g,'').replace(',','.').trim();
+  doe('bord_nieuw',{p_project:project,p_soort:$('nSoort').value,p_rij:$('nRij').value,p_titel:$('nTitel').value.trim(),
+    p_toelichting:$('nToel').value.trim(),p_bron:$('nBron').value.trim(),p_bedrag:b&&!isNaN(+b)?+b:null,p_wacht_op:$('nWacht').value.trim()},'Kaart toevoegen')};
+$('proj').onchange=()=>{project=$('proj').value;sel=null;laad().catch(e=>meld('Laden mislukt: '+e.message))};
+$('ververs').onclick=()=>laad().catch(e=>meld('Laden mislukt: '+e.message));
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')toonLogin()});
+start();
+</script>
+</body>
+</html>
